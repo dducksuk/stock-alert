@@ -9,11 +9,25 @@
       "fired": false
     }
   },
-  "_missing": [],
+  "_missing": [
+    "NVDA"
+  ],
   "TSLA": {
     "sell": {
-      "level": 400.0,
-      "fired": true
+      "level": 450.0,
+      "fired": false
+    }
+  },
+  "SPCX": {
+    "sell": {
+      "level": 170.0,
+      "fired": false
+    }
+  },
+  "MRVL": {
+    "sell": {
+      "level": 250.0,
+      "fired": false
     }
   }
 }
