@@ -1,5 +1,5 @@
 // 앱 화면만 캐시(네트워크 우선). GitHub/Finnhub API 호출은 캐시하지 않음.
-const CACHE = "pt-v1";
+const CACHE = "pt-v2";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
