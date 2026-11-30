@@ -2,7 +2,7 @@
   "NVDA": {
     "buy": {
       "level": 150.0,
-      "fired": true
+      "fired": false
     },
     "sell": {
       "level": 200.0,
