@@ -14,6 +14,7 @@ from __future__ import annotations
 import html
 import json
 import logging
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -63,12 +64,13 @@ def normalize_targets(raw: dict) -> dict[str, dict]:
 
 # ---------------------------------------------------------------- 시세
 
-def fetch_prices(tickers: list[str]) -> dict[str, dict]:
-    """정규장 기준 최신가(1분봉)와 전일 종가 대비 등락률."""
-    if not tickers:
-        return {}
-    raw = yf.download(tickers, period="5d", interval="1m", group_by="ticker",
-                      auto_adjust=False, prepost=False, progress=False, threads=True)
+def _download(tickers: list[str]):
+    # threads=True면 yfinance 내부 캐시(sqlite)가 'database is locked'로 가끔 실패해서 순차로 받음
+    return yf.download(tickers, period="5d", interval="1m", group_by="ticker",
+                       auto_adjust=False, prepost=False, progress=False, threads=False)
+
+
+def _parse(raw, tickers: list[str]) -> dict[str, dict]:
     out = {}
     for t in tickers:
         try:
@@ -85,6 +87,24 @@ def fetch_prices(tickers: list[str]) -> dict[str, dict]:
                       "time": last_ts.isoformat()}
         except Exception as e:
             log.warning("%s 현재가 조회 실패: %s", t, e)
+    return out
+
+
+def fetch_prices(tickers: list[str], retries: int = 2) -> dict[str, dict]:
+    """정규장 기준 최신가(1분봉)와 전일 종가 대비 등락률. 실패한 종목은 하나씩 다시 시도."""
+    if not tickers:
+        return {}
+    out = _parse(_download(tickers), tickers)
+    for attempt in range(retries):
+        failed = [t for t in tickers if t not in out]
+        if not failed:
+            break
+        time.sleep(2 * (attempt + 1))
+        for t in failed:
+            try:
+                out.update(_parse(_download([t]), [t]))
+            except Exception as e:
+                log.warning("%s 재시도 실패: %s", t, e)
     return out
 
 

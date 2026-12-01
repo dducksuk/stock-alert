@@ -94,7 +94,13 @@ def run_targets(dry_run: bool, force: bool) -> int:
         tstate["_missing"] = missing
         tg.save_json(ROOT / "target_state.json", tstate)
         # 웹앱에 보여줄 최신 시세
-        tg.save_json(ROOT / "prices.json", {"updated": now.isoformat(), "prices": prices})
+        # 이번에 못 받은 종목은 직전 시세를 남겨 앱에서 가격이 비지 않게 함 (판정에는 안 씀)
+        shown = dict(prices)
+        prev_prices = tg.load_json(ROOT / "prices.json", {}).get("prices", {})
+        for t in missing:
+            if t in prev_prices:
+                shown[t] = {**prev_prices[t], "stale": True}
+        tg.save_json(ROOT / "prices.json", {"updated": now.isoformat(), "prices": shown})
     else:
         for sig in signals:
             print(tg.format_signal(sig))
