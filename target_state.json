@@ -9,7 +9,9 @@
       "fired": false
     }
   },
-  "_missing": [],
+  "_missing": [
+    "TSLA"
+  ],
   "TSLA": {
     "sell": {
       "level": 450.0,
