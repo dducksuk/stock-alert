@@ -9,9 +9,7 @@
       "fired": false
     }
   },
-  "_missing": [
-    "NVDA"
-  ],
+  "_missing": [],
   "TSLA": {
     "sell": {
       "level": 450.0,
